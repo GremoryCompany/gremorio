@@ -1,0 +1,34 @@
+{
+  "menu_audio": true,
+  "verificado": false,
+  "consoleoff": true,
+  "antipv": false,
+  "antipv2": false,
+  "anticall": true,
+  "visualizarmsg": false,
+  "modoaluguel": false,
+  "msgpv": false,
+  "stopcmdlist": true,
+  "messagesched": true,
+  "blacksite": "https://blacksystemofc.com.br",
+  "idchatofc": "@g.us",
+  "idprivategp": "5521994361356@s.whatsapp.net",
+  "channel": {
+    "id": "@newsletter",
+    "name": "亗 MITSURI 亗"
+  },
+  "conexao": {
+    "padrao": false,
+    "cod": "ASTA2026"
+  },
+  "dbgp": "09",
+  "listanegraG": [],
+  "botoes": true,
+  "botoff": false,
+  "dono1": ".",
+  "dono2": ".",
+  "dono3": ".",
+  "dono4": ".",
+  "dono5": ".",
+  "dono6": "."
+}
