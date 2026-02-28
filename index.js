@@ -266,7 +266,7 @@ async function startProo() {
 
   // Estado de sesión
   const { state, saveCreds } = await useMultiFileAuthState("./session");
-  const { version, isLatest } = await fetchLatestBaileysVersion();
+  const { version, isLatest } = await fetchLatestVersion();
   const msgRetryCounterCache = new NodeCache();
 
   // Crear socket
@@ -3573,7 +3573,7 @@ default:
     
 /// 🚫 ANTILINK MEJORADO CON DEPURACIÓN Y COMPATIBILIDAD LID/JID
 
-const { jidNormalizedUser } = require("baileys")
+const { jidNormalizedUser } = require("@whiskeysockets/baileys");
 const texto = (budy || "").toLowerCase()
 
 if (isGroup && isAntiLink && !isGroupAdmins && !isOwner) {
