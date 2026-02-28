@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin • Premium</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b0b10;color:#fff}
+    .wrap{max-width:900px;margin:0 auto;padding:22px}
+    .card{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:16px;margin:12px 0}
+    input,select,button{border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;padding:10px 12px;outline:none}
+    button{cursor:pointer;background:linear-gradient(135deg,#ff0044,#ff3d6e);border:none;font-weight:800}
+    button:hover{transform:translateY(-1px)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row>*{flex:1;min-width:200px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid rgba(255,255,255,.10);text-align:left;font-size:14px}
+    .muted{color:rgba(255,255,255,.75);font-size:13px}
+    .danger{background:rgba(255,0,68,.12);border:1px solid rgba(255,0,68,.25)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Painel Premium</h1>
+    <div class="muted">Edita o mesmo arquivo <code>db/json/premium.json</code> que o bot usa. IDs completos (ex: <code>5521...@s.whatsapp.net</code> ou <code>@lid</code>).</div>
+
+    <div class="card">
+      <div class="row">
+        <input id="token" placeholder="ADMIN_TOKEN" />
+        <input id="jid" placeholder="ID completo (jid/lid)" />
+        <select id="dur">
+          <option value="7d">7 dias</option>
+          <option value="30d" selected>30 dias</option>
+          <option value="90d">90 dias</option>
+          <option value="365d">365 dias</option>
+        </select>
+        <button id="add">Adicionar / Renovar</button>
+      </div>
+    </div>
+
+    <div class="card danger">
+      <div class="row">
+        <input id="jidRemove" placeholder="ID completo para remover" />
+        <button id="remove">Remover</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <button id="refresh">Atualizar lista</button>
+      </div>
+      <div style="overflow:auto;margin-top:10px">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Expira</th><th>Status</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+async function api(path, body){
+  const res = await fetch(path, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(()=> ({}));
+  if(!res.ok) throw new Error(data.erro || "Falha");
+  return data;
+}
+
+function fmt(ts){
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return "inválido";
+  return d.toLocaleString();
+}
+
+async function load(){
+  const token = document.getElementById("token").value;
+  const data = await api("/admin/api/premium/list", { token });
+  const tb = document.getElementById("tbody");
+  tb.innerHTML = "";
+  data.items.forEach(it => {
+    const tr = document.createElement("tr");
+    const status = Date.now() >= it.expired ? "expirado" : "ativo";
+    tr.innerHTML = "<td>"+it.id+"</td><td>"+fmt(it.expired)+"</td><td>"+status+"</td>";
+    tb.appendChild(tr);
+  });
+}
+
+document.getElementById("add").addEventListener("click", async () => {
+  try{
+    const token = document.getElementById("token").value;
+    const id = document.getElementById("jid").value.trim();
+    const dur = document.getElementById("dur").value;
+    await api("/admin/api/premium/add", { token, id, duration: dur });
+    await load();
+    alert("OK");
+  }catch(e){ alert(e.message); }
+});
+
+document.getElementById("remove").addEventListener("click", async () => {
+  try{
+    const token = document.getElementById("token").value;
+    const id = document.getElementById("jidRemove").value.trim();
+    await api("/admin/api/premium/remove", { token, id });
+    await load();
+    alert("OK");
+  }catch(e){ alert(e.message); }
+});
+
+document.getElementById("refresh").addEventListener("click", async () => {
+  try{ await load(); }catch(e){ alert(e.message); }
+});
+</script>
+</body>
+</html>
