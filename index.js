@@ -9,7 +9,7 @@ const { default: makeWASocket,
  generateMessageID,
   downloadContentFromMessage, 
   jidDecode,
-   proto } = require("baileys")
+   proto } = require("@whiskeysockets/baileys");
 const fs = require('fs')
 const path = require('path')
 
